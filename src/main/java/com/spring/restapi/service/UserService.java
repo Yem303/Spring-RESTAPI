@@ -10,7 +10,7 @@ import java.util.UUID;
 public interface UserService {
 
     // get all users
-    List<UserDto> getUsers(String keyword);
+    List<UserDto> getUsers();
 
     // Create new user
     UserDto addNew(UserAddDto userAddDto);

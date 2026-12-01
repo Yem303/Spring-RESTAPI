@@ -42,7 +42,7 @@ public class UserController {
 
     @GetMapping
     public List<UserDto> getUsers(@RequestParam(required = false, defaultValue = "") String keyword){
-       return userService.getUsers(keyword);
+       return userService.getUsers();
     }
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping

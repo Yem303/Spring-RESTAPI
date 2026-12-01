@@ -24,7 +24,7 @@ public class User {
         private String fullName;
 
         // Table connect relationship
-        @OneToOne
+        @OneToOne(mappedBy = "user")
         private Customer customer;
 
     public User(UUID uuid, String admin, String admin01, String administrator) {

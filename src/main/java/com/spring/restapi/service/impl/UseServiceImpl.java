@@ -15,78 +15,41 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class UseServiceImpl implements UserService {
+
     private final UserRepository userRepository;
-    // UpdateById
+
     @Override
-    public UserDto updateById(UUID id, UserUpdateDto userUpdateDto) {
-        User updateUser = userRepository.select()
-                .stream()
-                .filter(user -> user.getId().equals(id))
-                .findFirst()
-                .map(user -> new User(
-                        // Add new user data for update
-                        user.getId(),
-                        userUpdateDto.name(),
-                        userUpdateDto.password(),
-                        userUpdateDto.fullName()
-                ))
-                .orElseThrow(() -> new RuntimeException("Not found"));
-                // remove old user
-                userRepository.select().removeIf(user -> user.getId().equals(id));
-                // Add to list of user that updated
-                userRepository.select().add(updateUser);
-                // Convert into userDto
-                return new UserDto(updateUser.getId(), updateUser.getFullName());
-    }
-    // DeleteById
-    @Override
-    public void deleteById(UUID id) {
-        boolean isDeleted = userRepository.select().stream()
-                // if not true no delete user
-                .anyMatch(user -> user.getId().equals(id));
-        if(isDeleted)
-            // if true delete
-          userRepository.select().removeIf(user -> user.getId().equals(id));
-        else
-            throw new RuntimeException("User not found.");
+    public List<UserDto> getUsers() {
+        return userRepository.findAll()
+                .stream().map(user -> new UserDto(user.getId(), user.getFullName())).toList();
     }
 
-    // Get by id
+    @Override
+    public UserDto addNew(UserAddDto userAddDto) {
+
+        User addUser = new User();
+        addUser.setId(UUID.randomUUID());
+        addUser.setFullName(userAddDto.fullName());
+        addUser.setName(userAddDto.name());
+        addUser.setPassword(userAddDto.password());
+        User saveUser = userRepository.save(addUser);
+        return new UserDto(saveUser.getId(),saveUser.getFullName());
+    }
 
     @Override
     public UserDto getById(UUID id) {
-        return userRepository.select().stream()
-                .filter(user -> user.getId().equals(id)).findFirst()
-                .map(user -> new UserDto(user.getId(), user.getFullName())).orElseThrow();
-    }
-
-    // Get all and filter search
-    @Override
-    public List<UserDto> getUsers(String keyword) {
-        return userRepository.select()
-                .stream()
-                .filter(user -> user.getFullName()
-                        .toLowerCase()
-                        .contains(keyword.toLowerCase()))
+        return userRepository.findById(id)
                 .map(user -> new UserDto(user.getId(), user.getFullName()))
-                .toList();
+                .orElse(null);
     }
 
-    // Add new user
     @Override
-    public UserDto addNew(UserAddDto userAddDto) {
-        User user = new User(
-                UUID.randomUUID(),
-                userAddDto.name(),
-                userAddDto.password(),
-                userAddDto.fullName()
-        );
-        // add new user to list
-        userRepository.select().add(user);
-        // Convert into userDto
-        return new UserDto(user.getId(), user.getFullName());
+    public void deleteById(UUID id) {
+
     }
 
-
-
+    @Override
+    public UserDto updateById(UUID id, UserUpdateDto userUpdateDto) {
+        return null;
+    }
 }
