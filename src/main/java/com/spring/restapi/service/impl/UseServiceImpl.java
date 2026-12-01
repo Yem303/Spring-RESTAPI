@@ -21,32 +21,32 @@ public class UseServiceImpl implements UserService {
     public UserDto updateById(UUID id, UserUpdateDto userUpdateDto) {
         User updateUser = userRepository.select()
                 .stream()
-                .filter(user -> user.id().equals(id))
+                .filter(user -> user.getId().equals(id))
                 .findFirst()
                 .map(user -> new User(
                         // Add new user data for update
-                        user.id(),
+                        user.getId(),
                         userUpdateDto.name(),
                         userUpdateDto.password(),
                         userUpdateDto.fullName()
                 ))
                 .orElseThrow(() -> new RuntimeException("Not found"));
                 // remove old user
-                userRepository.select().removeIf(user -> user.id().equals(id));
+                userRepository.select().removeIf(user -> user.getId().equals(id));
                 // Add to list of user that updated
                 userRepository.select().add(updateUser);
                 // Convert into userDto
-                return new UserDto(updateUser.id(), updateUser.fullName());
+                return new UserDto(updateUser.getId(), updateUser.getFullName());
     }
     // DeleteById
     @Override
     public void deleteById(UUID id) {
         boolean isDeleted = userRepository.select().stream()
                 // if not true no delete user
-                .anyMatch(user -> user.id().equals(id));
+                .anyMatch(user -> user.getId().equals(id));
         if(isDeleted)
             // if true delete
-          userRepository.select().removeIf(user -> user.id().equals(id));
+          userRepository.select().removeIf(user -> user.getId().equals(id));
         else
             throw new RuntimeException("User not found.");
     }
@@ -56,8 +56,8 @@ public class UseServiceImpl implements UserService {
     @Override
     public UserDto getById(UUID id) {
         return userRepository.select().stream()
-                .filter(user -> user.id().equals(id)).findFirst()
-                .map(user -> new UserDto(user.id(), user.fullName())).orElseThrow();
+                .filter(user -> user.getId().equals(id)).findFirst()
+                .map(user -> new UserDto(user.getId(), user.getFullName())).orElseThrow();
     }
 
     // Get all and filter search
@@ -65,10 +65,10 @@ public class UseServiceImpl implements UserService {
     public List<UserDto> getUsers(String keyword) {
         return userRepository.select()
                 .stream()
-                .filter(user -> user.fullName()
+                .filter(user -> user.getFullName()
                         .toLowerCase()
                         .contains(keyword.toLowerCase()))
-                .map(user -> new UserDto(user.id(), user.fullName()))
+                .map(user -> new UserDto(user.getId(), user.getFullName()))
                 .toList();
     }
 
@@ -84,7 +84,7 @@ public class UseServiceImpl implements UserService {
         // add new user to list
         userRepository.select().add(user);
         // Convert into userDto
-        return new UserDto(user.id(), user.fullName());
+        return new UserDto(user.getId(), user.getFullName());
     }
 
 
