@@ -27,7 +27,4 @@ public class User {
         @OneToOne(mappedBy = "user")
         private Customer customer;
 
-    public User(UUID uuid, String admin, String admin01, String administrator) {
-        
-    }
 }

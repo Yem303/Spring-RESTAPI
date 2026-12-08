@@ -18,11 +18,26 @@ repositories {
     mavenCentral()
 }
 
-ext{
+ext {
     swaggerVersion="3.2.1"
+    mapstructVersion="1.6.3"
+    lombokMapStructBindingVersion="0.2.0"
 }
 
+
+
+
 dependencies {
+    // Mapstruct
+    // Mapstruct and lombok
+    compileOnly("org.mapstruct:mapstruct:${mapstructVersion}")
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor("org.mapstruct:mapstruct-processor:${mapstructVersion}")
+    annotationProcessor("org.projectlombok:lombok-mapstruct-binding:${lombokMapStructBindingVersion}")
+    annotationProcessor 'org.projectlombok:lombok'
+
+
+
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${swaggerVersion}"
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
